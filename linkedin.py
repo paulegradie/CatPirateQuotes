@@ -19,7 +19,7 @@ def generate_quote(prompt: str, model: str):
 
 
 def clean_text(text: str):
-    return text.strip().lstrip("\"").rstrip("\"")
+    return text.strip().lstrip("\\\"").rstrip("\\\"")
 
 
 def post_to_linkedin(post_text: str, user_id: str, bearer_token: str, img: Optional[str] = None):
@@ -119,7 +119,7 @@ if __name__ == "__main__":
         1: {
             'formatter': "Write a fun fact about ",
             'prompt_set': FUN_FACT_TOPICS,
-            'suffix': "Start the prompt with the words: \"Fun Fact: \""
+            'suffix': "Start the prompt with the words: \\"Fun Fact: \\""
         }
     }
 
@@ -139,21 +139,17 @@ if __name__ == "__main__":
     parser.add_argument('-s', '--post', required=False, action='store_true')
     parser.add_argument('-m', '--model', required=False, default="text-davinci-003")
     parser.add_argument('-p', '--prompt', default=DEFAULT_PROMPT)
+    args = parser.parse_args()
 
-    if os.path.exists(".env.development"):
-        config = dotenv_values(".env.development")
-        linkedin_user_id = config["LINKEDIN_ID"]
-        linkedin_bearer_token = config["LINKEDIN_TOKEN"]
-        openAiApiKey = config["OPENAI_APIKEY"]
-        args = parser.parse_args()
-    else:
-        parser.add_argument('-u', '--linkedin-id', required=True)
-        parser.add_argument('-l', '--linkedin-token', required=True)
-        parser.add_argument('-o', '--openai-apikey', required=True)
-        args = parser.parse_args()
-        linkedin_user_id = args.linkedin_id
-        linkedin_bearer_token = args.linkedin_token
-        openAiApiKey = args.openai_apikey
+    config = dotenv_values(".env.development") if os.path.exists(".env.development") else {}
+    linkedin_user_id = os.getenv("LINKEDIN_ID") or config.get("LINKEDIN_ID")
+    linkedin_bearer_token = os.getenv("LINKEDIN_TOKEN") or config.get("LINKEDIN_TOKEN")
+    openAiApiKey = os.getenv("OPENAI_APIKEY") or config.get("OPENAI_APIKEY")
+
+    if not openAiApiKey:
+        parser.error("Set OPENAI_APIKEY in the environment or .env.development.")
+    if args.post and (not linkedin_user_id or not linkedin_bearer_token):
+        parser.error("Posting requires LINKEDIN_ID and LINKEDIN_TOKEN in the environment or .env.development.")
 
     openai.api_key = openAiApiKey
     main(
