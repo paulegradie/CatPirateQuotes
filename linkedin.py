@@ -19,7 +19,7 @@ def generate_quote(prompt: str, model: str):
 
 
 def clean_text(text: str):
-    return text.strip().lstrip("\\\"").rstrip("\\\"")
+    return text.strip().lstrip('"').rstrip('"')
 
 
 def post_to_linkedin(post_text: str, user_id: str, bearer_token: str, img: Optional[str] = None):
@@ -119,7 +119,7 @@ if __name__ == "__main__":
         1: {
             'formatter': "Write a fun fact about ",
             'prompt_set': FUN_FACT_TOPICS,
-            'suffix': "Start the prompt with the words: \\"Fun Fact: \\""
+            'suffix': 'Start the prompt with the words: "Fun Fact: "'
         }
     }
 
