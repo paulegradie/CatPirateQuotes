@@ -138,20 +138,17 @@ if __name__ == "__main__":
     parser.add_argument('-p', '--prompt-set', required=True, default=DEFAULT_PROMPT)
     parser.add_argument('-p', '--prompt-set', default="Tell me a silly joke")
 
-    if os.path.exists(".env.development"):
-        config = dotenv_values(".env.development")
-        linkedin_user_id = config["LINKEDIN_ID"]
-        linkedin_bearer_token = config["LINKEDIN_TOKEN"]
-        openAiApiKey = config["OPENAI_APIKEY"]
-        args = parser.parse_args()
-    else:
-        parser.add_argument('-u', '--linkedin-id', required=True)
-        parser.add_argument('-l', '--linkedin-token', required=True)
-        parser.add_argument('-o', '--openai-apikey', required=True)
-        args = parser.parse_args()
-        linkedin_user_id = args.linkedin_id
-        linkedin_bearer_token = args.linkedin_token
-        openAiApiKey = args.openai_apikey
+    args = parser.parse_args()
+
+    config = dotenv_values(".env.development") if os.path.exists(".env.development") else {}
+    linkedin_user_id = os.getenv("LINKEDIN_ID") or config.get("LINKEDIN_ID")
+    linkedin_bearer_token = os.getenv("LINKEDIN_TOKEN") or config.get("LINKEDIN_TOKEN")
+    openAiApiKey = os.getenv("OPENAI_APIKEY") or config.get("OPENAI_APIKEY")
+
+    if not openAiApiKey:
+        parser.error("Set OPENAI_APIKEY in the environment or .env.development.")
+    if args.post and (not linkedin_user_id or not linkedin_bearer_token):
+        parser.error("Posting requires LINKEDIN_ID and LINKEDIN_TOKEN in the environment or .env.development.")
 
     openai.api_key = openAiApiKey
     main(
